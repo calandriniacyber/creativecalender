@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kalender Kerja & Content Planner</title>
+<meta name="claude:search" content="Kalender bulanan dan content planner dengan hari libur nasional Indonesia 2026–2027. Setiap tanggal bisa diisi rencana konten atau pekerjaan dengan status (selesai, on hold, batal, sudah dihubungi, perlu follow up), platform, pilar konten, brand, PIC, tanggal follow up, periode tanggal panjang, dan catatan. Mirip planner untuk kreator konten.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f1f5f3;--sf:#fff;--ink:#14231f;--mu:#5b6b66;--ln:#d5dfda;--ac:#0f6b5c;--acs:#dcefe9;--td:#e8a317;--wk:#f7faf9;--red:#c0392b;--cut:#b9651a;
+--s-rencana:#6b7c76;--s-dikerjakan:#2f6fd0;--s-selesai:#0f8a5f;--s-hold:#b27800;--s-batal:#b4443a;--s-dihubungi:#7a4fc2;--s-followup:#d1531f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1715;--sf:#16211e;--ink:#e6efec;--mu:#93a59f;--ln:#2a3a36;--ac:#5cc7b0;--acs:#1d3a33;--td:#f0b73a;--wk:#121c19;--red:#ff7b6b;--cut:#f0a35e;--s-rencana:#93a59f;--s-dikerjakan:#6ea4f5;--s-selesai:#4cc79a;--s-hold:#e0b040;--s-batal:#ef7d72;--s-dihubungi:#b194ee;--s-followup:#f08a5a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1715;--sf:#16211e;--ink:#e6efec;--mu:#93a59f;--ln:#2a3a36;--ac:#5cc7b0;--acs:#1d3a33;--td:#f0b73a;--wk:#121c19;--red:#ff7b6b;--cut:#f0a35e;--s-rencana:#93a59f;--s-dikerjakan:#6ea4f5;--s-selesai:#4cc79a;--s-hold:#e0b040;--s-batal:#ef7d72;--s-dihubungi:#b194ee;--s-followup:#f08a5a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif}
+.app{max-width:1220px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin-bottom:14px}
+h1{font:700 30px/1.1 "Bricolage Grotesque",Figtree,sans-serif;margin:0;letter-spacing:-.02em}
+.nav{display:flex;gap:6px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+.nav button{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:7px 12px;font-weight:500}
+.nav button:hover{border-color:var(--ac)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.sum{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.bar{flex:1 1 180px;height:8px;background:var(--acs);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--ln);background:var(--bg);border-radius:99px;padding:3px 10px;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.chip b{color:var(--sc)}
+.chip.on{border-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.cal{background:var(--sf);border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow div{padding:8px 6px;text-align:center;font-weight:600;color:var(--mu);font-size:13px;border-bottom:1px solid var(--ln)}
+.dow div:last-child{color:var(--red)}
+.cell{min-height:112px;border:0;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);background:var(--sf);text-align:left;padding:5px 6px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.cell:nth-child(7n){border-right:0}
+.cell.we{background:var(--wk)}
+.cell.out{opacity:.4}
+.cell.dim{opacity:.35}
+.cell:hover{background:var(--acs)}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--ac);background:var(--acs)}
+.top{display:flex;align-items:center;gap:5px;min-width:0}
+.num{font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:99px;flex:none}
+.cell.td .num{background:var(--td);color:#1a1405}
+.cell.l .num,.cell:nth-child(7n) .num{color:var(--red)}
+.cell.td .num{color:#1a1405}
+.hl{font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hl.l{color:var(--red);font-weight:600}.hl.c{color:var(--cut);font-weight:600}.hl.o{color:var(--mu)}
+.t{font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t b{color:var(--sc);display:inline-block;width:14px;font-weight:600}
+.t.s-batal{text-decoration:line-through;color:var(--mu)}.t.s-selesai{color:var(--mu)}
+.more{font-size:11px;color:var(--mu)}
+.nt{font-size:11px;color:var(--mu);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:auto}
+.dots{display:none;gap:3px;flex-wrap:wrap}.dots i{width:7px;height:7px;border-radius:50%;background:var(--sc)}
+.side{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:16px;position:sticky;top:12px}
+.side h2{font:700 20px/1.2 "Bricolage Grotesque",Figtree,sans-serif;margin:0 0 4px}
+.hn{font-size:13px;margin-bottom:8px}
+.side h3{font-size:14px;margin:16px 0 6px}
+.add{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.add input{flex:1 1 140px;min-width:0}
+input[type=text],select,textarea{padding:7px 9px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.add button{background:var(--ac);color:var(--sf);border:0;border-radius:8px;padding:8px 14px;font-weight:600}
+ul{list-style:none;margin:0;padding:0}
+li{padding:8px 0;border-bottom:1px solid var(--ln)}
+.l1{display:flex;gap:8px;align-items:flex-start}
+.l1 b{color:var(--sc);width:16px;flex:none;text-align:center}
+.l1 span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+li.s-batal .l1 span{text-decoration:line-through;color:var(--mu)}
+.l1 button{background:none;border:0;color:var(--mu);font-size:18px;line-height:1;padding:0 6px;border-radius:6px}
+.l1 button:hover{color:var(--red)}
+.l2{display:flex;gap:6px;margin:6px 0 0 24px;flex-wrap:wrap}
+.l2 select{font-size:13px;padding:4px 6px}
+.l2 .ss{border-color:var(--sc);color:var(--sc);font-weight:600}
+textarea{width:100%;min-height:120px;resize:vertical}
+.em{color:var(--mu);font-size:13px;padding:4px 0}
+.hint{color:var(--mu);font-size:12px;margin-top:10px}
+@media(max-width:900px){.main{grid-template-columns:1fr}.side{position:static}.cell{min-height:70px;padding:4px}.t,.nt,.more,.hl{display:none}.dots{display:flex}}
+.fu{margin-top:14px;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:14px 16px}
+.fu h2{font:700 18px/1.2 "Bricolage Grotesque",Figtree,sans-serif;margin:0 0 6px}
+.fi{display:flex;width:100%;gap:12px;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:8px 0}
+.fi:hover{background:var(--acs)}
+.fi .d{flex:none;width:92px;color:var(--mu);font-size:13px}
+.fi .od{color:var(--red);font-weight:600}
+.l3{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 0 24px}
+.l3 input{font:inherit;font-size:13px;padding:4px 6px;min-width:0;width:100%;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink)}
+.fl{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mu)}
+.t{padding:3px 6px 3px 5px;margin:2px 0;border-left:5px solid var(--sc);border-radius:5px;background:color-mix(in srgb,var(--sc) 18%,transparent);font-size:12.5px;font-weight:500;color:var(--ink)}
+.t b{font-size:13px;width:17px}
+.t.s-selesai,.t.s-batal{color:var(--ink)}
+.t.s-batal{text-decoration:line-through}
+@media(min-width:901px){.cell{min-height:128px}}
+.dots i{width:10px;height:10px}
+.chips{margin-top:0}
+.chip{background:color-mix(in srgb,var(--sc) 14%,transparent);padding:4px 12px}
+.chip b{font-size:15px}
+.l3 select{font-size:13px;padding:4px 6px;min-width:0;width:100%}
+.l3 input[data-br]{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1 id="ttl"></h1>
+<div class="nav"><button id="prev" aria-label="Bulan sebelumnya">‹ Sebelumnya</button><button id="today">Hari ini</button><button id="next" aria-label="Bulan berikutnya">Berikutnya ›</button></div>
+</header>
+<div class="sum">
+
+<div class="chips" id="chips"></div>
+</div>
+<div class="main">
+<div class="cal"><div class="dow" id="dow"></div><div class="grid" id="grid"></div></div>
+<aside class="side" id="side"></aside>
+</div>
+<section class="fu" id="fu"></section>
+<p class="hint" id="hh">Hari libur nasional dan cuti bersama mengikuti SKB 3 Menteri 2026 dan 2027. Tanggal Idul Fitri dan Idul Adha dapat disesuaikan oleh keputusan Menteri Agama.</p>
+</div>
+<script>
+var KEY="kalender-kerja-v1",data={},flt="";
+var MN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],
+DN=["Sen","Sel","Rab","Kam","Jum","Sab","Min"],DF=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+var ST=[["rencana","Rencana","○"],["dikerjakan","Dikerjakan","◐"],["selesai","Selesai","✓"],["hold","On hold","❚❚"],["batal","Batal","✕"],["dihubungi","Sudah dihubungi","✆"],["followup","Perlu follow up","⚑"]];
+var PF=["","Instagram","TikTok","Threads","YouTube"];var PL=[["","Pilar konten"],["Edukasi","Edukasi"],["Review","Review"],["Tutorial","Tutorial"],["Promosi","Promosi"],["Hiburan","Hiburan (Entertainment)"]],PC=[["","PIC"],["Kak Uya","Kak Uya"],["Kak Cal","Kak Cal"]];
+function sm(k){for(var i=0;i<ST.length;i++)if(ST[i][0]===k)return ST[i];return ST[0]}
+/* ! libur nasional, ~ cuti bersama (SKB 3 Menteri) */
+var HOL={"2026-01-01":"!Tahun Baru 2026","2026-01-16":"!Isra Mikraj","2026-02-16":"~Cuti Imlek","2026-02-17":"!Tahun Baru Imlek","2026-03-18":"~Cuti Nyepi","2026-03-19":"!Hari Suci Nyepi","2026-03-20":"~Cuti Idul Fitri","2026-03-21":"!Idul Fitri","2026-03-22":"!Idul Fitri","2026-03-23":"~Cuti Idul Fitri","2026-03-24":"~Cuti Idul Fitri","2026-04-03":"!Wafat Yesus Kristus","2026-04-05":"!Paskah","2026-05-01":"!Hari Buruh","2026-05-14":"!Kenaikan Yesus Kristus","2026-05-15":"~Cuti Kenaikan","2026-05-27":"!Idul Adha","2026-05-28":"~Cuti Idul Adha","2026-05-31":"!Hari Raya Waisak","2026-06-01":"!Hari Lahir Pancasila","2026-06-16":"!Tahun Baru Islam","2026-08-17":"!HUT Kemerdekaan RI","2026-08-25":"!Maulid Nabi","2026-12-24":"~Cuti Natal","2026-12-25":"!Hari Natal",
+"2027-01-01":"!Tahun Baru 2027","2027-01-05":"!Isra Mikraj","2027-02-05":"~Cuti Imlek","2027-02-06":"!Tahun Baru Imlek","2027-03-08":"!Hari Suci Nyepi","2027-03-09":"~Cuti Idul Fitri","2027-03-10":"!Idul Fitri","2027-03-11":"!Idul Fitri","2027-03-12":"~Cuti Idul Fitri","2027-03-15":"~Cuti Idul Fitri","2027-03-25":"~Cuti Wafat Yesus","2027-03-26":"!Wafat Yesus Kristus","2027-03-28":"!Paskah","2027-05-01":"!Hari Buruh","2027-05-06":"!Kenaikan Yesus Kristus","2027-05-17":"!Idul Adha","2027-05-18":"~Cuti Idul Adha","2027-05-19":"~Cuti Waisak","2027-05-20":"!Hari Raya Waisak","2027-06-01":"!Hari Lahir Pancasila","2027-06-06":"!Tahun Baru Islam","2027-08-15":"!Maulid Nabi","2027-08-17":"!HUT Kemerdekaan RI","2027-12-24":"~Cuti Natal","2027-12-25":"!Hari Natal","2027-12-26":"!Isra Mikraj"};
+/* peringatan tahunan (bukan hari libur) */
+var OBS={"02-14":"Hari Valentine","03-08":"Hari Perempuan Intl.","04-21":"Hari Kartini","05-02":"Hari Pendidikan Nas.","05-20":"Kebangkitan Nasional","07-23":"Hari Anak Nasional","08-14":"Hari Pramuka","09-09":"Harbolnas 9.9","10-02":"Hari Batik Nasional","10-10":"Harbolnas 10.10","10-28":"Hari Sumpah Pemuda","11-10":"Hari Pahlawan","11-11":"Harbolnas 11.11","11-25":"Hari Guru Nasional","12-12":"Harbolnas 12.12","12-22":"Hari Ibu"};
+function hol(k){var h=HOL[k];if(h)return{n:h.slice(1),t:h[0]==="!"?"l":"c"};var o=OBS[k.slice(5)];return o?{n:o,t:"o"}:null}
+try{data=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){data={}}
+Object.keys(data).forEach(function(k){data[k].tasks=(data[k].tasks||[]).map(function(t){if(!t.s)t.s=t.d?"selesai":"rencana";if(t.p&&PF.indexOf(t.p)<0)t.p="";if(t.pl&&!PL.some(function(a){return a[0]===t.pl}))t.pl="";return t})});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+var now=new Date(),cy=now.getFullYear(),cm=now.getMonth();
+function key(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+var sel=key(cy,cm,now.getDate());
+function day(k){return data[k]||(data[k]={tasks:[],note:""})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+document.getElementById("dow").innerHTML=DN.map(function(d){return"<div>"+d+"</div>"}).join("");
+function addDays(k,n){var p=k.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]+n);return key(d.getFullYear(),d.getMonth(),d.getDate())}
+function fuMap(){var m={};Object.keys(data).forEach(function(k){data[k].tasks.forEach(function(t){if(t.fu&&(t.s==="followup"||t.s==="dihubungi")){(m[t.fu]=m[t.fu]||[]).push(t)}})});return m}
+function fuList(){var a=[];Object.keys(data).forEach(function(k){data[k].tasks.forEach(function(t){if(t.s==="followup"||(t.s==="dihubungi"&&t.fu))a.push({k:k,t:t,d:t.fu||k})})});a.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0});return a}
+function pilarOpts(){var s={"Jaya Agung Mesin":1,"DS Steel":1};Object.keys(data).forEach(function(k){data[k].tasks.forEach(function(t){if(t.br)s[t.br]=1})});return Object.keys(s).map(function(v){return'<option value="'+esc(v)+'">'}).join("")}
+function rgMap(){var m={};Object.keys(data).forEach(function(k){data[k].tasks.forEach(function(t){if(t.e&&t.e>k){var d=addDays(k,1),n=0;while(d<=t.e&&n<400){(m[d]=m[d]||[]).push({t:t,k:k});d=addDays(d,1);n++}}})});return m}
+function ongoing(){var a=rgMap()[sel]||[];return a.length?'<h3>Berlangsung hari ini</h3>'+a.map(function(x){var p=x.t.e.split("-");return'<button class="fi" data-j="'+x.k+'"><span class="d">sampai '+(+p[2])+" "+MN[+p[1]-1].slice(0,3)+'</span><span><b style="color:var(--s-'+x.t.s+')">'+sm(x.t.s)[2]+"</b> "+esc(x.t.t)+"</span></button>"}).join(""):""}
+function renderFU(){var a=fuList(),td=key(now.getFullYear(),now.getMonth(),now.getDate()),e=document.getElementById("fu");
+e.innerHTML='<h2>Perlu follow up ('+a.length+')</h2>'+(a.length?a.map(function(x){var p=x.d.split("-"),late=x.d<td;return'<button class="fi" data-k="'+x.k+'"><span class="d'+(late?" od":"")+'">'+(+p[2])+" "+MN[+p[1]-1].slice(0,3)+" "+p[0]+'</span><span><b style="color:var(--s-'+x.t.s+')">'+sm(x.t.s)[2]+"</b> "+esc(x.t.t)+(x.t.br?" ("+esc(x.t.br)+")":"")+(x.t.pic?" - PIC "+esc(x.t.pic):"")+(late?' <span class="od">lewat tanggal</span>':"")+"</span></button>"}).join(""):'<div class="em">Belum ada item yang perlu ditindaklanjuti.</div>');
+e.onclick=function(ev){var c=ev.target.closest(".fi");if(!c)return;sel=c.dataset.k;var p=sel.split("-");cm=+p[1]-1;cy=+p[0];render();window.scrollTo(0,0)}}
+function render(){
+ document.getElementById("ttl").textContent=MN[cm]+" "+cy;
+ var fuk=fuMap(),rg=rgMap(),off=(new Date(cy,cm,1).getDay()+6)%7,start=new Date(cy,cm,1-off),tk=key(now.getFullYear(),now.getMonth(),now.getDate()),h="";
+ for(var i=0;i<42;i++){
+  var dt=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
+  if(i>=35&&dt.getMonth()!==cm)break;
+  var k=key(dt.getFullYear(),dt.getMonth(),dt.getDate()),rec=data[k]||{tasks:[],note:""},hd=hol(k),
+  tasks=flt?rec.tasks.filter(function(t){return t.s===flt}):rec.tasks,
+  cls="cell"+(dt.getMonth()!==cm?" out":"")+(i%7>4?" we":"")+(k===tk?" td":"")+(k===sel?" sel":"")+(hd&&hd.t==="l"?" l":"")+(flt&&!tasks.length?" dim":"");
+  h+='<button class="'+cls+'" data-k="'+k+'"><div class="top"><span class="num">'+dt.getDate()+"</span>"+(hd?'<span class="hl '+hd.t+'">'+esc(hd.n)+"</span>":"")+"</div>"+
+  tasks.slice(0,3).map(function(t){var m=sm(t.s);return'<div class="t s-'+t.s+'" style="--sc:var(--s-'+t.s+')"><b>'+m[2]+"</b>"+esc(t.t)+(t.pic?" ("+t.pic.replace("Kak ","")+")":"")+(t.e&&t.e>k?" \u2192":"")+"</div>"}).join("")+
+  (rg[k]?rg[k].filter(function(x){return!flt||x.t.s===flt}).slice(0,2).map(function(x){return'<div class="t s-'+x.t.s+'" style="--sc:var(--s-'+x.t.s+')"><b>\u21b3</b>'+esc(x.t.t)+"</div>"}).join(""):"")+(fuk[k]&&!flt?fuk[k].slice(0,2).map(function(t){return'<div class="t" style="--sc:var(--s-followup)"><b>⚑</b>FU: '+esc(t.t)+"</div>"}).join(""):"")+(tasks.length>3?'<div class="more">+'+(tasks.length-3)+" lagi</div>":"")+
+  '<div class="dots">'+tasks.concat((rg[k]||[]).map(function(x){return x.t})).slice(0,6).map(function(t){return'<i style="--sc:var(--s-'+t.s+')"></i>'}).join("")+"</div>"+
+  (rec.note&&!flt?'<div class="nt">'+esc(rec.note.split("\n")[0])+"</div>":"")+"</button>";
+ }
+ document.getElementById("grid").innerHTML=h;
+ var pre=cy+"-"+String(cm+1).padStart(2,"0"),cnt={},tot=0;
+ ST.forEach(function(s){cnt[s[0]]=0});
+ Object.keys(data).forEach(function(k){if(k.indexOf(pre)===0)data[k].tasks.forEach(function(t){tot++;cnt[t.s]=(cnt[t.s]||0)+1})});
+ 
+ 
+ 
+ 
+ document.getElementById("chips").innerHTML=ST.map(function(s){return'<button class="chip'+(flt===s[0]?" on":"")+'" data-f="'+s[0]+'" style="--sc:var(--s-'+s[0]+')" aria-pressed="'+(flt===s[0])+'"><b>'+s[2]+"</b>"+s[1]+" "+cnt[s[0]]+"</button>"}).join("");
+ document.getElementById("hh").style.display=(cy===2026||cy===2027)?"block":"none";renderFU();
+ side();
+}
+function opts(arr,cur){return arr.map(function(a){var v=Array.isArray(a)?a[0]:a,l=Array.isArray(a)?a[1]:(a||"Platform");return'<option value="'+v+'"'+(v===cur?" selected":"")+">"+l+"</option>"}).join("")}
+function side(){
+ var r=day(sel),p=sel.split("-"),dt=new Date(+p[0],+p[1]-1,+p[2]),hd=hol(sel),
+ L=r.tasks.length?"<ul>"+r.tasks.map(function(t,i){var m=sm(t.s);return'<li class="s-'+t.s+'" style="--sc:var(--s-'+t.s+')"><div class="l1"><b>'+m[2]+"</b><span>"+esc(t.t)+'</span><button data-x="'+i+'" aria-label="Hapus">×</button></div><div class="l2"><select class="ss" data-s="'+i+'" aria-label="Status">'+opts(ST.map(function(s){return[s[0],s[2]+" "+s[1]]}),t.s)+'</select><select data-p="'+i+'" aria-label="Platform">'+opts(PF,t.p||"")+'</select></div><div class="l3"><select data-pl="'+i+'" aria-label="Pilar konten">'+opts(PL,t.pl||"")+'</select><select data-pic="'+i+'" aria-label="PIC">'+opts(PC,t.pic||"")+'</select><input type="text" list="brl" placeholder="Brand atau kolaborator" aria-label="Brand atau kolaborator" data-br="'+i+'" value="'+esc(t.br||"")+'"><label class="fl">Sampai tanggal (untuk periode panjang)<input type="date" data-e="'+i+'" min="'+sel+'" value="'+(t.e||"")+'"></label>'+(t.s==="followup"||t.s==="dihubungi"?'<label class="fl">Tanggal follow up<input type="date" data-fu="'+i+'" value="'+(t.fu||"")+'"></label>':"")+"</div></li>"}).join("")+"</ul>":'<div class="em">Belum ada rencana untuk tanggal ini.</div>';
+ document.getElementById("side").innerHTML='<h2>'+DF[dt.getDay()]+", "+dt.getDate()+" "+MN[dt.getMonth()]+" "+dt.getFullYear()+"</h2>"+(hd?'<div class="hn hl '+hd.t+'" style="white-space:normal">'+(hd.t==="l"?"Libur nasional: ":hd.t==="c"?"Cuti bersama: ":"Peringatan: ")+esc(hd.n)+"</div>":"")+
+ ongoing()+'<h3>Rencana konten &amp; pekerjaan</h3><div class="add"><input type="text" id="ni" placeholder="Judul konten atau tugas" maxlength="120"><select id="np" aria-label="Platform">'+opts(PF,"")+'</select><button id="nb">Tambah</button></div>'+L+
+ '<datalist id="brl">'+pilarOpts()+'</datalist><h3>Catatan</h3><textarea id="nt" placeholder="Ide, caption, brief, hasil kontak, atau progres hari ini">'+esc(r.note)+'</textarea><div class="hint">Tersimpan otomatis di browser ini.</div>';
+ var inp=document.getElementById("ni");
+ function add(){var v=inp.value.trim();if(!v)return;day(sel).tasks.push({t:v,s:"rencana",p:document.getElementById("np").value});save();render();document.getElementById("ni").focus()}
+ document.getElementById("nb").onclick=add;
+ inp.onkeydown=function(e){if(e.key==="Enter")add()};
+ document.getElementById("nt").oninput=function(e){day(sel).note=e.target.value;save()};
+ document.querySelectorAll("#side [data-s]").forEach(function(c){c.onchange=function(){var t=day(sel).tasks[+c.dataset.s],td=key(now.getFullYear(),now.getMonth(),now.getDate()),b=sel<td?td:sel;t.s=c.value;if(t.s==="dihubungi"||t.s==="followup"){if(!t.fu)t.fu=addDays(b,t.s==="dihubungi"?3:1)}else delete t.fu;save();render()}});
+ document.querySelectorAll("#side [data-p]").forEach(function(c){c.onchange=function(){day(sel).tasks[+c.dataset.p].p=c.value;save()}});
+ document.querySelectorAll("#side [data-pic]").forEach(function(c){c.onchange=function(){day(sel).tasks[+c.dataset.pic].pic=c.value;save();render()}});
+ document.querySelectorAll("#side [data-j]").forEach(function(c){c.onclick=function(){sel=c.dataset.j;var p=sel.split("-");cm=+p[1]-1;cy=+p[0];render()}});
+ document.querySelectorAll("#side [data-e]").forEach(function(c){c.onchange=function(){var t=day(sel).tasks[+c.dataset.e];if(c.value&&c.value>sel)t.e=c.value;else delete t.e;save();render()}});
+ document.querySelectorAll("#side [data-pl]").forEach(function(c){c.onchange=function(){day(sel).tasks[+c.dataset.pl].pl=c.value.trim();save()}});
+ document.querySelectorAll("#side [data-br]").forEach(function(c){c.onchange=function(){day(sel).tasks[+c.dataset.br].br=c.value.trim();save();renderFU()}});
+ document.querySelectorAll("#side [data-fu]").forEach(function(c){c.onchange=function(){day(sel).tasks[+c.dataset.fu].fu=c.value;save();render()}});
+ document.querySelectorAll("#side [data-x]").forEach(function(b){b.onclick=function(){day(sel).tasks.splice(+b.dataset.x,1);save();render()}});
+}
+document.getElementById("grid").onclick=function(e){var c=e.target.closest(".cell");if(!c)return;sel=c.dataset.k;var p=sel.split("-");cm=+p[1]-1;cy=+p[0];render()};
+document.getElementById("chips").onclick=function(e){var c=e.target.closest(".chip");if(!c)return;flt=flt===c.dataset.f?"":c.dataset.f;render()};
+document.getElementById("prev").onclick=function(){cm--;if(cm<0){cm=11;cy--}render()};
+document.getElementById("next").onclick=function(){cm++;if(cm>11){cm=0;cy++}render()};
+document.getElementById("today").onclick=function(){cy=now.getFullYear();cm=now.getMonth();sel=key(cy,cm,now.getDate());render()};
+render();
+</script>
+</body>
+</html>
